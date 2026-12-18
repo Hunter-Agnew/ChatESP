@@ -1,26 +1,34 @@
 # ChatESP
 
-[![Verify ChatESP](https://github.com/Hunter-Agnew/ChatESP/actions/workflows/tests.yml/badge.svg)](https://github.com/Hunter-Agnew/ChatESP/actions/workflows/tests.yml) · [Research notes](docs/results.md) · [Training guide](docs/experiment.md) · [Data provenance](docs/data.md)
+**Can an engineer find the right answer without knowing the technical term?**
 
-**ChatESP explores two ways to answer questions about computer chips.** One searches a list of questions and returns a saved answer. The other uses a language model to write a response. The easiest way to see the difference is to try a question that trips up the search.
+For my graduate project at Columbia, I adapted a language model to answer questions about a platform engineers use to design computer chips. I also built a search tool that looks up previously answered questions.
+
+## One word changed the result
+
+I asked the search tool the same question two ways.
+
+| Question | Search result |
+| --- | --- |
+| What is the **delay** for a single operation? | No match |
+| What is the **latency** for a single operation? | Found the definition and explained how it differs from throughput |
+
+A beginner might know only the word *delay*. This was the one miss in **14 search tests**. To find out whether the language model handles the wording better, we’d need to test its answers separately.
+
+[See how the two approaches work](docs/answer-paths.svg) · [Read the results](#what-the-numbers-show) · [Try the search demo](#try-a-question-in-30-seconds)
 
 ## Try a question in 30 seconds
 
-From the repository folder, run these commands with Python 3.11 or 3.12. The demo runs offline without installing packages, downloading a model or using an API key.
+From the repository folder, run these commands with Python 3.11 or 3.12. The search demo runs offline without installing packages, downloading a model or using an API key.
 
 ```bash
 python -m chatesp ask "What is the delay for a single operation?"
 python -m chatesp ask "What is the latency for a single operation?"
 ```
 
-| Word in the question | What happens |
-| --- | --- |
-| **delay** | The search returns `"match": null`. None of the remaining keywords appear in its index. |
-| **latency** | It finds “What is the difference between latency and throughput?” and returns the saved answer below. |
+The first command returns `"match": null`. The second finds “What is the difference between latency and throughput?” and returns this saved answer.
 
 > Latency measures the time for one operation. Throughput counts operations completed per unit time. Pipelining can improve throughput while leaving latency unchanged.
-
-The two questions mean essentially the same thing. A beginner might only know the word *delay*. That’s exactly when an assistant should help. The offline demo shows the limits of keyword search. To see whether a language model handles this better, you’d need to run it on the same questions and check its answers.
 
 ## What I built at Columbia
 
@@ -31,6 +39,8 @@ For my 2025 graduate project, I used a collection of **5,346 synthetic question-
 I used **QLoRA** to fit the work into limited GPU memory. The base model’s weights, the numbers that control its predictions, stay fixed. Storing them in a compact 4-bit format saves memory. Training adjusts a small set of additional weights called an *adapter*. Switching the adapter off gives a useful comparison with the original model.
 
 ## How the public version works
+
+[![Verify ChatESP](https://github.com/Hunter-Agnew/ChatESP/actions/workflows/tests.yml/badge.svg)](https://github.com/Hunter-Agnew/ChatESP/actions/workflows/tests.yml) · [Research notes](docs/results.md) · [Training guide](docs/experiment.md) · [Data provenance](docs/data.md)
 
 ![Two paths for the same question. Search returns a stored answer. The language model generates responses with its adapter off and on.](docs/answer-paths.svg)
 
