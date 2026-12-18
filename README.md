@@ -1,70 +1,74 @@
 # ChatESP
 
-[![Verify ChatESP](https://github.com/Hunter-Agnew/ChatESP---Columbia-/actions/workflows/tests.yml/badge.svg)](https://github.com/Hunter-Agnew/ChatESP---Columbia-/actions/workflows/tests.yml) · [Research notes](docs/results.md) · [Training guide](docs/experiment.md) · [Data provenance](docs/data.md)
+[![Verify ChatESP](https://github.com/Hunter-Agnew/ChatESP/actions/workflows/tests.yml/badge.svg)](https://github.com/Hunter-Agnew/ChatESP/actions/workflows/tests.yml) · [Research notes](docs/results.md) · [Training guide](docs/experiment.md) · [Data provenance](docs/data.md)
 
-**When is a keyword search enough to answer an engineering question, and when is it worth fine-tuning a language model?**
-
-I built ChatESP at Columbia University to help engineers learn [Embedded Scalable Platforms (ESP)](https://www.esp.cs.columbia.edu/), a framework for designing heterogeneous systems on a chip. My original experiment used 5,346 synthetic examples to fine-tune Llama 3.2 3B Instruct. This version adds a BM25 search baseline so you can inspect what a simpler approach gets right and where it fails.
-
-![BM25 retrieves a stored answer. Llama generates answers with the LoRA adapter on and off.](docs/answer-paths.svg)
-
-| Explore | Where to start |
-| --- | --- |
-| Run without a GPU | [Try the offline demo](#try-a-question-in-30-seconds) |
-| Inspect the implementation | [Retrieval](chatesp/retrieval.py) · [Data splits](chatesp/data.py) · [QLoRA training](chatesp/models.py) |
-| Check the evidence | [Benchmark questions](chatesp/benchmark.py) · [Adapter tests](tests/test_model.py) · [Historical results](docs/results.md) |
+**ChatESP explores two ways to answer questions about computer chips.** One searches a list of questions and returns a saved answer. The other uses a language model to write a response. The easiest way to see the difference is to try a question that trips up the search.
 
 ## Try a question in 30 seconds
 
-From the repository root with Python 3.11 or 3.12, run these commands offline. No installation, account or GPU is required.
+From the repository folder, run these commands with Python 3.11 or 3.12. The demo runs offline without installing packages, downloading a model or using an API key.
 
 ```bash
-python -m chatesp ask "How do I measure accelerator speedup?"
+python -m chatesp ask "What is the delay for a single operation?"
+python -m chatesp ask "What is the latency for a single operation?"
+```
+
+| Word in the question | What happens |
+| --- | --- |
+| **delay** | The search returns `"match": null`. None of the remaining keywords appear in its index. |
+| **latency** | It finds “What is the difference between latency and throughput?” and returns the saved answer below. |
+
+> Latency measures the time for one operation. Throughput counts operations completed per unit time. Pipelining can improve throughput while leaving latency unchanged.
+
+The two questions mean essentially the same thing. A beginner might only know the word *delay*. That’s exactly when an assistant should help. The offline demo shows the limits of keyword search. To see whether a language model handles this better, you’d need to run it on the same questions and check its answers.
+
+## What I built at Columbia
+
+[Embedded Scalable Platforms (ESP)](https://www.esp.cs.columbia.edu/) is a framework for combining processors, memory and specialized hardware on a single chip. I wanted to make its technical documentation easier for new users to navigate.
+
+For my 2025 graduate project, I used a collection of **5,346 synthetic question-and-answer examples** to adapt an existing language model, Llama 3.2 3B Instruct. Synthetic means the examples were generated rather than collected from real support conversations.
+
+I used **QLoRA** to fit the work into limited GPU memory. The base model’s weights, the numbers that control its predictions, stay fixed. Storing them in a compact 4-bit format saves memory. Training adjusts a small set of additional weights called an *adapter*. Switching the adapter off gives a useful comparison with the original model.
+
+## How the public version works
+
+![Two paths for the same question. Search returns a stored answer. The language model generates responses with its adapter off and on.](docs/answer-paths.svg)
+
+| Path | What happens | What to look for |
+| --- | --- | --- |
+| [Search](chatesp/retrieval.py) | BM25 ranks stored questions by shared words, giving more weight to uncommon terms. | Check which question matched. One shared word can give a misleading result. |
+| [Training](chatesp/models.py) | The model learns to predict the answer one piece of text at a time. The scoring ignores the question and padding. | Check whether the adapter improves answers on unfamiliar questions. |
+| [Comparison](docs/experiment.md) | The same model answers twice, with the adapter off and on. | Check both answers against the documentation. A fluent answer can still be wrong. |
+
+The [data preparation code](chatesp/data.py) removes exact duplicates and keeps repeated questions together when splitting training and evaluation data. This prevents the same normalized question from appearing on both sides. Different phrasings of the same idea can still slip through.
+
+## What the numbers show
+
+**Public demo.** The search passed **13 of 14** [handwritten checks](chatesp/benchmark.py) using [eight sample answers](chatesp/demo.json). Twelve checks ask for a specific match and two expect no match. The “delay” example is the one miss. This small test checks retrieval behavior. It tells us nothing about Llama’s factual accuracy.
+
+<details>
+<summary>What did the original training and later search evaluation measure?</summary>
+
+
+| Measurement | What it means |
+| --- | --- |
+| 0.53 → 1.40 training iterations per second | The 2025 report recorded about 2.64 times as many training steps per second. This measures training speed only. |
+| Validation loss of 2.38 in the paper and 2.60 in the saved run | Loss measures how surprising the expected text was to the model. Lower is better under the same scoring rules. The records don’t establish why the two values differ. |
+| 0.2449 average token F1 on 532 held-out examples | After removing 28 repeated rows, the new search was evaluated on part of the private collection. This score measures how much wording the retrieved and reference answers share. |
+
+The original notebook scored the question as well as the answer. The public implementation scores the answer portion only, so its loss cannot be directly compared with the old figures. See the [research notes](docs/results.md) for the full breakdown.
+
+</details>
+
+## Run the checks
+
+```bash
 python -m chatesp benchmark
 python -m chatesp audit
 python -m unittest -v
 ```
 
-**Matched question** · How should I measure accelerator speedup?
-
-> Time the same workload on the CPU and the accelerator. Divide CPU elapsed time by accelerator elapsed time, including transfers and setup. Verify that both paths return the same result.
-
-The demo searches [eight original examples](chatesp/demo.json). Try “What causes backpressure?” or “How does DMA help?” A query with no indexed terms returns a null match. A single shared word can still produce a weak match, so check the displayed question before using the answer.
-
-### A failure you can reproduce
-
-The retriever passed **13 of 14** [handwritten checks](chatesp/benchmark.py), including two unrelated questions where it correctly abstained. It missed “What is the delay for a single operation?” because none of the indexed terms matched. Adding “latency” retrieves the intended answer. This small diagnostic illustrates a vocabulary gap that a generative model might address.
-
-## How the experiment works
-
-```mermaid
-flowchart TD
-    A["Instruction records"] --> B["Validate and remove exact duplicates"]
-    B --> C["Group by normalized prompt"]
-    C --> D["Training split"]
-    C --> E["Held-out questions"]
-    D --> F["BM25 prompt index"]
-    E --> F
-    F --> G["Answer token overlap"]
-    D --> H["Mask prompts and padding"]
-    H --> I["Train 4-bit Llama with LoRA"]
-    E --> J["Measure answer loss"]
-    I --> J
-    I --> K["Compare adapter on and off"]
-```
-
-The [retriever](chatesp/retrieval.py) indexes questions only. The [training path](chatesp/models.py) learns from answer tokens. For a qualitative comparison, the same local model answers a question twice with its adapter disabled and enabled. A separate, opt-in command sends one prompt to a hosted model.
-
-## What the numbers show
-
-| Experiment | Observation | Interpretation |
-| --- | ---: | --- |
-| Data audit | 5,346 records → 5,318 unique rows | Some distinct answers share a question |
-| Held-out retrieval | 0.2449 mean token F1 on 532 rows | Measures wording overlap with the reference answer |
-| 2025 Colab study | 0.53 → 1.40 iterations/s | Reported training throughput, about 2.64× |
-| 2025 validation | 2.38 in the paper, 2.60 in the saved run | Historical measurements with different recorded values |
-
-The historical runs used a different loss definition. [Research notes](docs/results.md) explain why these numbers cannot establish factual accuracy or predict the new pipeline’s loss.
+The first command shows every expected and actual match. The second counts records and reports the split. The third runs the tests available in your environment.
 
 ## What you can reproduce
 
@@ -77,4 +81,5 @@ The historical runs used a different loss definition. [Research notes](docs/resu
 The release includes code and a small teaching dataset. The original training corpus and trained weights are excluded. The CPU tests use a tiny, randomly initialized Llama to check the training loop, adapter persistence and reload. Full-scale GPU training and live hosted inference remain unverified for this version.
 
 **[Hunter Agnew](https://github.com/Hunter-Agnew)** · Columbia University · Embedded Scalable Platforms · Spring 2025
+
 Independent implementation based on my graduate project. No institutional endorsement is implied.
