@@ -1,0 +1,10 @@
+[
+  {"instruction":"What does a network on chip (NoC) connect?","input":"","output":"A network on chip carries packets between tiles. A compute tile can use it to request data from a memory tile without a dedicated wire to each destination."},
+  {"instruction":"How should I measure accelerator speedup?","input":"","output":"Time the same workload on the CPU and the accelerator. Divide CPU elapsed time by accelerator elapsed time, including transfers and setup. Verify that both paths return the same result."},
+  {"instruction":"What is a tile in a system on chip?","input":"","output":"A tile groups a function, such as a processor or memory controller, with an interface to the rest of the chip."},
+  {"instruction":"Why does DMA help a processor?","input":"","output":"Direct memory access lets a controller move blocks of data while the processor does other work. Setup cost can dominate small transfers."},
+  {"instruction":"How do I test a hardware accelerator against a software reference?","input":"","output":"Feed both implementations identical inputs, including boundary cases. Compare outputs exactly for integer arithmetic or with a documented tolerance for floating point."},
+  {"instruction":"What causes backpressure in a pipeline?","input":"","output":"A downstream stage cannot accept new data quickly enough. Once its input buffers fill, the upstream stages must stall or risk dropping data."},
+  {"instruction":"Why check cache coherence before reading a buffer?","input":"","output":"A cached copy can be stale after another agent writes memory. Check the coherence protocol and the required synchronization before consuming the result."},
+  {"instruction":"What is the difference between latency and throughput?","input":"","output":"Latency measures the time for one operation. Throughput counts operations completed per unit time. Pipelining can improve throughput while leaving latency unchanged."}
+]
