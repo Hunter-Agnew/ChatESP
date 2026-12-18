@@ -60,6 +60,50 @@ The original notebook scored the question as well as the answer. The public impl
 
 </details>
 
+## Design decisions & FAQ
+
+<details>
+<summary>Why start with an existing language model?</summary>
+
+The goal was to teach a model how to answer questions about ESP. Llama already understood general language and could follow instructions. Starting there let me spend the limited GPU time on examples specific to chip design.
+
+</details>
+
+<details>
+<summary>Why use QLoRA?</summary>
+
+GPU memory has to hold the model and the information needed to update it. QLoRA stores the original model compactly and only updates a small adapter. That also makes it easy to switch the adapter off and see what the original model could answer on its own.
+
+</details>
+
+<details>
+<summary>Why compare the model with keyword search?</summary>
+
+If a saved answer already covers the question, search can return it in full on a laptop. The interesting test is what happens when someone says *delay* instead of *latency*. Can the model recover the intended meaning and still get the technical details right?
+
+</details>
+
+<details>
+<summary>How do you know whether fine-tuning helped?</summary>
+
+That’s still an open question. The 13 of 14 result measures search alone. I’d give search, the original model and the tuned model the same new questions. Reviewers would check each answer against the ESP documentation without knowing which system produced it.
+
+</details>
+
+<details>
+<summary>What can go wrong with synthetic training data?</summary>
+
+Generated examples can repeat the same mistake or phrase questions more consistently than real users do. Two near-identical questions can also land on opposite sides of the training and evaluation split. That can make a model look better at handling unfamiliar questions than it really is.
+
+</details>
+
+<details>
+<summary>What would it take to use this with real users?</summary>
+
+I’d start with questions from new ESP users and collect a verified source for each answer. Before a rollout, I’d test whether the assistant can cite the right passage, flag questions the documentation doesn’t cover and avoid giving outdated instructions when ESP changes.
+
+</details>
+
 ## Run the checks
 
 ```bash
