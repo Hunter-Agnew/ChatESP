@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="270" viewBox="0 0 1080 270" role="img" aria-labelledby="title desc">
+<title id="title">Two ways to answer the same engineering question</title>
+<desc id="desc">The BM25 index retrieves a stored answer. Llama generates an answer with the LoRA adapter enabled or disabled.</desc>
+<rect width="1080" height="270" rx="18" fill="#101c32"/>
+<g fill="none" stroke-width="3">
+<path stroke="#51dfca" d="M264 135H302V75Q302 68 310 68H346M663 68H732m-10-8 10 8-10 8M336 60l10 8-10 8"/>
+<path stroke="#90b6ff" d="M264 135H302V195Q302 202 310 202H346M663 202H732m-10-8 10 8-10 8M336 194l10 8-10 8"/>
+</g>
+<circle cx="302" cy="135" r="6" fill="#e6edf7"/>
+<rect x="22" y="78" width="242" height="114" rx="12" fill="#203451"/>
+<rect x="360" y="15" width="303" height="106" rx="12" fill="#10373f" stroke="#28766f"/>
+<rect x="360" y="149" width="303" height="106" rx="12" fill="#1c3154" stroke="#405e91"/>
+<g font-family="Arial, sans-serif" font-size="23" fill="#f6f9ff">
+<g font-family="monospace" font-size="16" font-weight="bold" letter-spacing="2">
+<text x="43" y="109" fill="#b7c9e3">QUESTION</text>
+<text x="382" y="46" fill="#51dfca">01 / RETRIEVE</text>
+<text x="382" y="180" fill="#90b6ff">02 / GENERATE</text>
+</g>
+<text x="43" y="141">How does DMA</text><text x="43" y="170">help a processor?</text>
+<text x="382" y="79" font-weight="bold">BM25 index</text>
+<text x="382" y="213" font-weight="bold">Llama 3.2 3B Instruct</text>
+<text x="755" y="61" font-weight="bold">Stored answer</text>
+<text x="755" y="195" font-weight="bold">Generated answers</text>
+<g font-size="19" fill="#c8d8ed">
+<text x="382" y="105">Search the questions</text>
+<text x="382" y="239">Toggle the LoRA adapter</text>
+<text x="755" y="90">Inspect the matched prompt</text>
+<text x="755" y="224">Compare base and tuned text</text>
+</g></g></svg>

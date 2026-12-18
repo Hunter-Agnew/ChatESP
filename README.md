@@ -1,10 +1,18 @@
 # ChatESP
 
-**Can a small language model help an engineer learn a complex system-on-chip platform?**
+[![Verify ChatESP](https://github.com/Hunter-Agnew/ChatESP---Columbia-/actions/workflows/tests.yml/badge.svg)](https://github.com/Hunter-Agnew/ChatESP---Columbia-/actions/workflows/tests.yml) · [Research notes](docs/results.md) · [Training guide](docs/experiment.md) · [Data provenance](docs/data.md)
 
-I built ChatESP at Columbia University to explore that question for [Embedded Scalable Platforms (ESP)](https://www.esp.cs.columbia.edu/). The original experiment fine-tuned Llama 3.2 3B Instruct on domain-specific questions. This Python implementation adds a simpler comparison point. It retrieves an existing answer and shows exactly which question matched.
+**When is a keyword search enough to answer an engineering question, and when is it worth fine-tuning a language model?**
 
-[Run the experiment](docs/experiment.md) · [Research results](docs/results.md) · [Data provenance](docs/data.md)
+I built ChatESP at Columbia University to help engineers learn [Embedded Scalable Platforms (ESP)](https://www.esp.cs.columbia.edu/), a framework for designing heterogeneous systems on a chip. My original experiment used 5,346 synthetic examples to fine-tune Llama 3.2 3B Instruct. This version adds a BM25 search baseline so you can inspect what a simpler approach gets right and where it fails.
+
+![BM25 retrieves a stored answer. Llama generates answers with the LoRA adapter on and off.](docs/answer-paths.svg)
+
+| Explore | Where to start |
+| --- | --- |
+| Run without a GPU | [Try the offline demo](#try-a-question-in-30-seconds) |
+| Inspect the implementation | [Retrieval](chatesp/retrieval.py) · [Data splits](chatesp/data.py) · [QLoRA training](chatesp/models.py) |
+| Check the evidence | [Benchmark questions](chatesp/benchmark.py) · [Adapter tests](tests/test_model.py) · [Historical results](docs/results.md) |
 
 ## Try a question in 30 seconds
 
@@ -68,5 +76,5 @@ The historical runs used a different loss definition. [Research notes](docs/resu
 
 The release includes code and a small teaching dataset. The original training corpus and trained weights are excluded. The CPU tests use a tiny, randomly initialized Llama to check the training loop, adapter persistence and reload. Full-scale GPU training and live hosted inference remain unverified for this version.
 
-**Hunter Agnew** · Columbia University · Embedded Scalable Platforms · Spring 2025
+**[Hunter Agnew](https://github.com/Hunter-Agnew)** · Columbia University · Embedded Scalable Platforms · Spring 2025
 Independent implementation based on my graduate project. No institutional endorsement is implied.
